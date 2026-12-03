@@ -137,6 +137,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lighthouse_definitions : (
+        v.eligible_authorization == null || alltrue([for item in v.eligible_authorization : (item.just_in_time_access_policy == null || (item.just_in_time_access_policy.multi_factor_auth_provider == null || (contains(["Azure"], item.just_in_time_access_policy.multi_factor_auth_provider))))])
+      )
+    ])
+    error_message = "must be one of: Azure"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lighthouse_definitions : (
         v.eligible_authorization == null || alltrue([for item in v.eligible_authorization : (item.just_in_time_access_policy == null || (item.just_in_time_access_policy.approver == null || alltrue([for item in item.just_in_time_access_policy.approver : (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", item.principal_id)))])))])
       )
     ])
@@ -198,6 +206,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
