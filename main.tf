@@ -49,5 +49,15 @@ resource "azurerm_lighthouse_definition" "lighthouse_definitions" {
       version   = plan.value.version
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
